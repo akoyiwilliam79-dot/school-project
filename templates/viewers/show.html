@@ -21,6 +21,36 @@
 </p>
 <h2 class="text-center text-primary mb-4">Add New Student</h2>
 
+<form method="POST" class="mb-5">
+    {% csrf_token %}
+    <div class="row g-3">
+        <div class="col-md-3">
+            <input type="text" name="first_name" class="form-control" placeholder="First Name" required>
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="last_name" class="form-control" placeholder="Last Name" required>
+        </div>
+        <div class="col-md-2">
+            <select name="gender" class="form-select" required>
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="classroom" class="form-select" required>
+                <option value="">Select Class</option>
+                {% for ClassRoom in classrooms %}
+                <option value="{{ room.id }}">{{ classroom.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-success">Add</button>
+        </div>
+    </div>
+</form>
+
 <table class="table table-dark">
     <thead>
         <tr>
@@ -49,36 +79,5 @@
         {% endfor %}
     </tbody>
 </table>
-
-<form method="POST" class="mb-5">
-    {% csrf_token %}
-    <div class="row g-3">
-        <div class="col-md-3">
-            <input type="text" name="first_name" class="form-control" placeholder="First Name" required>
-        </div>
-        <div class="col-md-3">
-            <input type="text" name="last_name" class="form-control" placeholder="Last Name" required>
-        </div>
-        <div class="col-md-2">
-            <select name="gender" class="form-select" required>
-                <option value="">Select Gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-            </select>
-        </div>
-        <div class="col-md-3">
-            <select name="classroom" class="form-select" required>
-                <option value="">Select Class</option>
-                {% for room in classrooms %}
-                <option value="{{ room.id }}">{{ classrooms.name }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="col-md-1">
-            <button type="submit" class="btn btn-success">Add</button>
-        </div>
-    </div>
-</form>
-
 
 {% endblock %}

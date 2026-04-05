@@ -162,32 +162,22 @@ def login_user(request):
     return render(request, 'login.html')
 
 
-#MPESA VIEWS
+# MPESA VIEWS
 def token(request):
-    consumer_key = '77bgGpmlOxlgJu6oEXhEgUgnu0j2WYxA'
-    consumer_secret = 'viM8ejHgtEmtPTHd'
-    api_URL = 'https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials'
+    access_token = MpesaAccessToken.get_access_token()
+    return render(request, 'token.html', {"token": access_token})
 
-    r = requests.get(api_URL, auth=HTTPBasicAuth(
-        consumer_key, consumer_secret))
-    mpesa_access_token = json.loads(r.text)
-    validated_mpesa_access_token = mpesa_access_token["access_token"]
-
-    return render(request, 'token.html', {"token":validated_mpesa_access_token})
 
 def pay(request):
-     return render(request, 'pay.html')
-
-
+    return render(request, 'pay.html')
 
 
 @csrf_exempt
 def callback(request):
     data = json.loads(request.body)
-
     print(data)  # 👈 SEE REAL RESULT
-
     return HttpResponse("Callback received")
+
 
 def format_phone(phone):
     if phone.startswith('0'):
@@ -202,39 +192,37 @@ def stk(request):
         phone = format_phone(request.POST['phone'])
         amount = int(request.POST['amount'])
 
-        access_token = MpesaAccessToken.validated_mpesa_access_token
-        api_url = "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest"
+        access_token = MpesaAccessToken.get_access_token()
+        if not access_token:
+            return HttpResponse("Failed to get access token")
 
-        headers = {
-            "Authorization": f"Bearer {access_token}"
-        }
+        api_url = "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest"
+        headers = {"Authorization": f"Bearer {access_token}"}
 
         request_data = {
             "BusinessShortCode": LipanaMpesaPpassword.Business_short_code,
-            "Password": LipanaMpesaPpassword.decode_password,
-            "Timestamp": LipanaMpesaPpassword.lipa_time,
+            "Password": LipanaMpesaPpassword().decode_password,
+            "Timestamp": LipanaMpesaPpassword.lipa_time(),
             "TransactionType": "CustomerPayBillOnline",
             "Amount": amount,
             "PartyA": phone,
             "PartyB": LipanaMpesaPpassword.Business_short_code,
             "PhoneNumber": phone,
-            "CallBackURL": "https://yourdomain.com/callback/",  # 👈 FIX THIS
-            "AccountReference": "St.Lwenya School",
-            "TransactionDesc": "fee payment"
+            "CallBackURL": "https://yourdomain.com/callback/",  # 👈 replace with real URL or ngrok
+            "AccountReference": "william Akoyi",
+            "TransactionDesc": "promoting william"
         }
 
-        response = requests.post(api_url, json=request_data, headers=headers)
-        response_data = response.json()
+        try:
+            response = requests.post(api_url, json=request_data, headers=headers, timeout=10)
+            response_data = response.json()
+        except Exception as e:
+            return HttpResponse(f"STK Push failed: {e}")
 
         print(response_data)  # 👈 ALWAYS DEBUG
 
         if response_data.get("ResponseCode") == "0":
             checkout_id = response_data.get("CheckoutRequestID")
-
-            return HttpResponse(
-                f"STK Push sent successfully. Check your phone. ID: {checkout_id}"
-            )
+            return HttpResponse(f"STK Push sent successfully. Check your phone. ID: {checkout_id}")
         else:
-            return HttpResponse(
-                f"Error: {response_data.get('errorMessage', 'Unknown error')}"
-            )
+            return HttpResponse(f"Error: {response_data.get('errorMessage', 'Unknown error')}")

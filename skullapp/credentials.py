@@ -1,30 +1,45 @@
 import requests
-import json
 from requests.auth import HTTPBasicAuth
-from datetime import datetime
 import base64
+import datetime
 
-
+# Replace these with your actual sandbox credentials
 class MpesaC2bCredential:
-    consumer_key = 'zrboAgmNWKFLSG0NTxUVl3cwCesUA4o9GGvmg3FIJU24PfJA'
-    consumer_secret = 'TKoCGAUP3wBwb7L9KFktZD753TE9QcxtZmzLbNcYMD0pqVuwQrJi7VNHXm0KS2gd'
+    consumer_key = '3taMrshNrIEGA8RxHUpXKRl5V4ITqwjzukdPWibV3YAP3UOV'
+    consumer_secret = 'vfGaqjQNGoxX3zco7a1jxAw4AQLpWW4fqUDtciDcUd7hWf7ojAgOdtwFROUfZfGj'
     api_URL = 'https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials'
 
 
-class MpesaAccessToken:
-    r = requests.get(MpesaC2bCredential.api_URL,
-                     auth=HTTPBasicAuth(MpesaC2bCredential.consumer_key, MpesaC2bCredential.consumer_secret))
-    mpesa_access_token = json.loads(r.text)
-    validated_mpesa_access_token = mpesa_access_token["access_token"]
-
-
 class LipanaMpesaPpassword:
-    lipa_time = datetime.now().strftime('%Y%m%d%H%M%S')
-    Business_short_code = "174379"
-    OffSetValue = '0'
-    passkey = 'bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919'
+    Business_short_code = "174379"  # replace with your shortcode
+    Lipa_na_mpesa_online_passkey = "bfb279f2..."  # replace with your passkey
 
-    data_to_encode = Business_short_code + passkey + lipa_time
+    @staticmethod
+    def lipa_time():
+        """Return current timestamp in the format YYYYMMDDHHMMSS"""
+        return datetime.datetime.now().strftime('%Y%m%d%H%M%S')
 
-    online_password = base64.b64encode(data_to_encode.encode())
-    decode_password = online_password.decode('utf-8')
+    @property
+    def decode_password(self):
+        """Return base64 encoded password for STK push"""
+        data_to_encode = f"{self.Business_short_code}{self.Lipa_na_mpesa_online_passkey}{self.lipa_time()}"
+        encoded_string = base64.b64encode(data_to_encode.encode())
+        return encoded_string.decode('utf-8')
+
+
+class MpesaAccessToken:
+    """Fetch M-Pesa access token on demand"""
+    @staticmethod
+    def get_access_token():
+        try:
+            r = requests.get(
+                MpesaC2bCredential.api_URL,
+                auth=HTTPBasicAuth(MpesaC2bCredential.consumer_key,
+                                   MpesaC2bCredential.consumer_secret),
+                timeout=10
+            )
+            mpesa_access_token = r.json()
+            return mpesa_access_token.get("access_token")
+        except Exception as e:
+            print("MPESA TOKEN ERROR:", e)
+            return None
