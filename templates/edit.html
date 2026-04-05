@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <!-- Display messages -->
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="submit" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <h2 class="text-center text-primary mb-4">Edit Student</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label for="first_name" class="form-label">First Name</label>
+            <input type="text" class="form-control" id="first_name" name="first_name"
+                   value="{{ editstudent.first_name }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="last_name" class="form-label">Last Name</label>
+            <input type="text" class="form-control" id="last_name" name="last_name"
+                   value="{{ editstudent.last_name }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="classroom" class="form-label">Classroom</label>
+            <select class="form-select" id="classroom" name="classroom" required>
+                <option value="">Select Class</option>
+                {% for room in classrooms %}
+                    <option value="{{ room.id }}" {% if room.id == editstudent.classroom.id %}selected{% endif %}>
+                        {{ room.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-success">Update Student</button>
+        <a href="{% url 'show' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+
+{% endblock %}

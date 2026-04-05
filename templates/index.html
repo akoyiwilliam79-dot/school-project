@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Welcome to My School Dashboard</h1>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Students</h5>
+                <p class="card-text">{{ total_students }} students enrolled</p>
+                <a href="{% url 'student_list' %}" class="btn btn-light">View Students</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Fees</h5>
+                <p class="card-text">{{ total_fees }} fees recorded</p>
+                <a href="{% url 'fee_list' %}" class="btn btn-light">View Fees</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Results</h5>
+                <p class="card-text">Manage student results</p>
+                <a href="{% url 'result_list' %}" class="btn btn-light">View Results</a>
+            </div>
+        </div>
+    </div>
+
+     <div class="col-md-4">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Student's Updation</h5>
+                <p class="card-text">Manage student </p>
+                <a href="{% url 'show' %}" class="btn btn-light">View Students</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
